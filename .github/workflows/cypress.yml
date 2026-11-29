@@ -4,11 +4,11 @@ name: Cypress - Testes Automatizados
 on:
   push:
     branches:
-      - souza-testes
+      - main
 
   pull_request:
     branches:
-      - souza-testes
+      - main
 
   workflow_dispatch:
 
