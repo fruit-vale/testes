@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FruitVale — Registro de Falhas, Correções e Evidências</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="capa">
+  <h1>Registro de Falhas, Correções e Evidências</h1>
+  <p class="sub">Projeto FruitVale — Testes automatizados com Cypress</p>
+</div>
+
+<table>
+  <tr><td class="k">Projeto</td><td>FRUITVALE</td></tr>
+  <tr><td class="k">Documento de referência</td><td>Plano de Testes de Software v1.1</td></tr>
+  <tr><td class="k">Data do registro</td><td>29/11/2026</td></tr>
+  <tr><td class="k">Ambiente testado</td><td>Web: <code>https://fruitvale.com.br</code> · API: <code>https://api.fruitvale.com.br</code></td></tr>
+  <tr><td class="k">Ferramentas</td><td>Cypress 15.21.2 · cypress-mochawesome-reporter (relatório HTML com capturas) · GitHub Actions</td></tr>
+  <tr><td class="k">Elaborado por</td><td>Lucas Silva e Lucas Gabriel</td></tr>
+</table>
+
+<h2>1. Resumo das execuções</h2>
+<p>As duas execuções completas da suíte foram registradas no relatório <code>cypress/reports/index.html</code> (mochawesome). Entre elas, specs isoladas foram executadas durante a depuração; as falhas dessas execuções estão nas capturas de <code>cypress/screenshots/</code> e foram incluídas neste registro.</p>
+
+<table>
+  <tr><th>Execução</th><th>Data / hora</th><th>Duração</th><th>Testes</th><th>Aprovados</th><th>Falhas</th><th>Taxa de aprovação</th></tr>
+  <tr><td>Ciclo 1</td><td>23/11/2026 22:11 – 22:13</td><td>2 min 11 s</td><td>62</td><td>60</td><td>2</td><td>96,8 %*</td></tr>
+  <tr><td>Reteste / Regressão</td><td>29/11/2026 04:19 – 04:21</td><td>2 min 36 s</td><td>64</td><td>63</td><td>1</td><td><b>98,4 %</b></td></tr>
+</table>
+<p class="legenda">* No Ciclo 1, 13 dos 60 testes aprovados tinham o corpo vazio (<code>// TODO</code>) e passavam sem verificar nada (ver F-07). Desconsiderando-os, a taxa real foi de 47 em 49 (95,9 %).</p>
+
+<h2>2. Quadro de falhas</h2>
+<p>Severidade conforme a seção 6 do Plano de Testes. A coluna “Origem” indica se a falha estava no script de teste, na massa de dados ou na aplicação.</p>
+
+<table>
+  <tr><th>ID</th><th>Teste</th><th>Data</th><th>Origem</th><th>Severidade</th><th>Status</th></tr>
+  <tr><td>F&#8209;01</td><td>Cadastro de usuários › cadastra usuário com dados válidos</td><td>23/11</td><td>Script + massa de dados</td><td>Média</td><td><span class="tag pend">Correção aplicada – reexecutar</span></td></tr>
+  <tr><td>F&#8209;02</td><td>Cadastro de usuários › impede e-mail duplicado</td><td>23/11 e 29/11</td><td>Script (intermitente); feedback da aplicação a confirmar</td><td>Média</td><td><span class="tag pend">Correção aplicada – reexecutar</span></td></tr>
+  <tr><td>F&#8209;03</td><td>API Empresas › analista não pode criar empresa (403)</td><td>29/11</td><td>Massa de dados (login do perfil analista)</td><td>Alta</td><td><span class="tag ok">Corrigida</span></td></tr>
+  <tr><td>F&#8209;04</td><td>Regressão › fluxo completo</td><td>29/11</td><td>Script (helper de seleção)</td><td>Alta</td><td><span class="tag ok">Corrigida</span></td></tr>
+  <tr><td>F&#8209;05</td><td>Empresas › cadastra uma nova empresa</td><td>29/11</td><td>Script + massa de dados</td><td>Média</td><td><span class="tag pend">Correção aplicada – reexecutar</span></td></tr>
+  <tr><td>F&#8209;06</td><td>Cadastro de usuários (spec inteira) no CI</td><td>29/11 (análise)</td><td>Script (import com maiúscula/minúscula)</td><td>Alta</td><td><span class="tag pend">Correção aplicada – reexecutar no CI</span></td></tr>
+  <tr><td>F&#8209;07</td><td>13 testes com corpo vazio (falso positivo)</td><td>23/11</td><td>Script</td><td>Alta</td><td><span class="tag ok">Corrigida</span></td></tr>
+  <tr><td>F&#8209;08</td><td>Login / Logout: senha registrada no log do Cypress</td><td>29/11 (análise)</td><td>Script (segurança)</td><td>Média</td><td><span class="tag ok">Corrigida</span></td></tr>
+</table>
+
+<p><b>Nenhum defeito bloqueante ou de severidade alta foi encontrado na aplicação.</b> Todas as falhas de severidade alta estavam nos scripts de teste ou na massa de dados.</p>
+
+<h2 class="quebra">3. Detalhamento das falhas e evidências</h2>
+
+<div class="falha">
+  <h3>F-01 · Cadastro de usuários › cadastra usuário com dados válidos</h3>
+  <table>
+    <tr><td class="k">Arquivo</td><td><code>cypress/e2e/01-autenticacao/cadastro-usuario.cy.js</code></td></tr>
+    <tr><td class="k">Passos</td><td>Login como admin › Cadastros › Usuários › Novo usuário › preencher e salvar › procurar o e-mail na lista.</td></tr>
+    <tr><td class="k">Resultado esperado</td><td>O usuário novo aparece na lista.</td></tr>
+    <tr><td class="k">Resultado obtido</td><td><code>Expected to find content: 'teste.1795482687825@fruitvale.test' but never did.</code> O cadastro foi feito (<code>POST /usuarios</code> → 201 e notificação exibida), mas a lista mostrava “15 resultados · página 1 de 2” e o usuário novo estava na página 2.</td></tr>
+    <tr><td class="k">Causa</td><td>O teste procurava o e-mail só na primeira página. A massa de usuários de teste criada em execuções anteriores não era removida e empurrou o registro novo para a página seguinte. Em 29/11 o teste passou porque a base tinha só 7 usuários: o problema voltaria assim que a lista paginasse de novo.</td></tr>
+    <tr><td class="k">Correção</td><td>Antes de verificar, o teste digita o e-mail no campo “Buscar por nome, e-mail ou empresa”, sem depender da página em que o registro caiu.</td></tr>
+  </table>
+  <img src="evidencias/F01-cadastro-usuario-paginacao.png" alt="Captura da falha F-01: lista de usuários paginada, 15 resultados, página 1 de 2">
+  <p class="legenda">Evidência: captura automática do Cypress, 23/11/2026 22:11.</p>
+</div>
+
+<div class="falha">
+  <h3>F-02 · Cadastro de usuários › impede e-mail duplicado</h3>
+  <table>
+    <tr><td class="k">Arquivo</td><td><code>cypress/e2e/01-autenticacao/cadastro-usuario.cy.js</code></td></tr>
+    <tr><td class="k">Passos</td><td>Cadastrar um usuário › abrir “Novo usuário” de novo › cadastrar outro com o mesmo e-mail.</td></tr>
+    <tr><td class="k">Resultado esperado</td><td>A API recusa com 400/409 e a tela mostra uma notificação de erro.</td></tr>
+    <tr><td class="k">Resultado obtido</td><td>23/11: a API recusou (400/409), mas nenhuma notificação <code>[data-sonner-toast]</code> foi encontrada em 4 s.<br>29/11 04:03 e 04:17: o clique no botão “Novo usuário”, logo após o primeiro cadastro, falhou. Na execução completa das 04:19 o teste passou.</td></tr>
+    <tr><td class="k">Causa</td><td>Falha intermitente: o teste clicava em “Novo usuário” enquanto o modal do primeiro cadastro ainda fechava. A ausência da notificação em 23/11 deve ser conferida manualmente: se a aplicação não avisar o usuário, é um defeito de interface (Média).</td></tr>
+    <tr><td class="k">Correção</td><td>O teste espera o modal fechar (<code>[role="dialog"]</code> não existe mais) antes de abrir o segundo cadastro.</td></tr>
+  </table>
+  <img src="evidencias/F02-email-duplicado.png" alt="Captura da falha F-02: clique em Novo usuário falhou após o primeiro cadastro">
+  <p class="legenda">Evidência: captura automática do Cypress, 29/11/2026 04:17.</p>
+</div>
+
+<div class="falha">
+  <h3>F-03 · API Empresas › analista não pode criar empresa (403)</h3>
+  <table>
+    <tr><td class="k">Arquivo</td><td><code>cypress/e2e/03-api/empresas.api.cy.js</code></td></tr>
+    <tr><td class="k">Passos</td><td>Login pela API como analista › <code>POST /empresas</code> com o token.</td></tr>
+    <tr><td class="k">Resultado esperado</td><td>403 Forbidden.</td></tr>
+    <tr><td class="k">Resultado obtido</td><td>A primeira requisição (login do analista) falhou antes de chegar ao <code>POST /empresas</code>; a regra de permissão nem chegou a ser testada.</td></tr>
+    <tr><td class="k">Causa</td><td>Provavelmente a credencial do perfil analista na massa de dados (<code>fixtures/usuarios.json</code>). O helper <code>obterToken</code> não tratava o erro de login, por isso a mensagem não indicava o motivo.</td></tr>
+    <tr><td class="k">Correção</td><td>Criado o helper <code>loginApi</code> em <code>cypress/support/api.js</code>, que trata o status do login e dá uma mensagem clara (“Login do perfil X falhou… confira as credenciais”) sem expor o corpo da requisição, que contém a senha. <b>Reteste 29/11 04:21: aprovado com a massa de dados atual.</b> Esta spec ainda usa <code>obterToken</code>; recomenda-se migrá-la para <code>loginApi</code>.</td></tr>
+  </table>
+  <img src="evidencias/F03-api-analista-403.png" alt="Captura da falha F-03: requisição de login falhou">
+  <p class="legenda">Evidência: captura automática do Cypress, 29/11/2026 01:57.</p>
+</div>
+
+<div class="falha">
+  <h3>F-04 · Regressão › login › propriedade › lote › sensor › alerta › logout</h3>
+  <table>
+    <tr><td class="k">Arquivo</td><td><code>cypress/e2e/04-regressao/fluxo-completo.cy.js</code></td></tr>
+    <tr><td class="k">Passos</td><td>Login › Nova propriedade › Estado “Pernambuco” › Município “Recife”.</td></tr>
+    <tr><td class="k">Resultado esperado</td><td>Município selecionado e o fluxo continua até o logout.</td></tr>
+    <tr><td class="k">Resultado obtido</td><td><code>tentativas de rolagem até /^recife$/i: expected 0 to be above 0</code>. A lista de municípios rolou 60 vezes sem achar “Recife” e o campo ficou em “Selecione…”. Ocorreu em 04:02 e 04:16.</td></tr>
+    <tr><td class="k">Causa</td><td>O helper de seleção procurava opções com seletores genéricos e podia pegar o contêiner da lista em vez da opção, ou rolar o elemento errado.</td></tr>
+    <tr><td class="k">Correção</td><td>Helpers movidos para <code>cypress/support/utils/formulario.js</code>. <code>clicarOpcaoRolando</code> agora prefere <code>[role="option"]</code>, clica no elemento mais interno que corresponde ao texto e rola o contêiner que tem barra de rolagem. <b>Reteste 29/11 04:21: aprovado (33,9 s).</b></td></tr>
+  </table>
+  <img src="evidencias/F04-regressao-municipio.png" alt="Captura da falha F-04: município não selecionado após 60 tentativas de rolagem">
+  <p class="legenda">Evidência: captura automática do Cypress, 29/11/2026 04:16.</p>
+</div>
+
+<div class="falha">
+  <h3>F-05 · Empresas › cadastra uma nova empresa</h3>
+  <table>
+    <tr><td class="k">Arquivo</td><td><code>cypress/e2e/02-funcionalidades/empresas.cy.js</code></td></tr>
+    <tr><td class="k">Passos</td><td>Nova empresa › preencher dados › Estado “Pernambuco” › Município “Recife” › Cadastrar e enviar contrato.</td></tr>
+    <tr><td class="k">Resultado esperado</td><td>Empresa cadastrada e exibida na lista.</td></tr>
+    <tr><td class="k">Resultado obtido</td><td><code>cy.click() failed because the center of this element is hidden from view: &lt;button aria-haspopup="dialog" class="h-full w-full rounded-xl …"&gt;</code>. Falhou em 04:15, 04:19 e na execução completa.</td></tr>
+    <tr><td class="k">Causa</td><td><code>cy.contains('Recife')</code> procurava a palavra na página toda e encontrou o card de uma empresa da listagem, atrás do modal, cujo endereço é Recife. Esse card foi criado pelo próprio teste em 23/11 e nunca foi removido: o teste passou no Ciclo 1 e passou a falhar por causa da massa que ele mesmo deixou.</td></tr>
+    <tr><td class="k">Correção</td><td>A seleção usa o helper <code>escolherPorTexto(/munic[ií]pio/i, /^recife$/i)</code>, restrito às opções da lista do campo Município, e depois confirma que o campo exibe “Recife”.</td></tr>
+  </table>
+  <img src="evidencias/F05-empresas-recife.png" alt="Captura da falha F-05: lista de municípios aberta e clique interceptado">
+  <p class="legenda">Evidência: captura automática do Cypress, 29/11/2026 04:19.</p>
+</div>
+
+<div class="falha">
+  <h3>F-06 · Import com nome de arquivo em caixa diferente (quebra no CI)</h3>
+  <table>
+    <tr><td class="k">Arquivo</td><td><code>cypress/e2e/01-autenticacao/cadastro-usuario.cy.js</code></td></tr>
+    <tr><td class="k">Descrição</td><td>A spec importava <code>support/utils/selecionar</code>, mas o arquivo se chama <code>Selecionar.js</code>. No Windows funciona; no GitHub Actions (<code>ubuntu-latest</code>), que diferencia maiúsculas de minúsculas, a spec inteira não compila e os 3 testes de cadastro falham.</td></tr>
+    <tr><td class="k">Evidência</td><td>Análise estática do código: o nome do arquivo e o caminho do import não coincidem.</td></tr>
+    <tr><td class="k">Correção</td><td>Import ajustado para <code>support/utils/Selecionar</code>.</td></tr>
+  </table>
+</div>
+
+<div class="falha">
+  <h3>F-07 · Testes vazios contados como aprovados (falso positivo)</h3>
+  <table>
+    <tr><td class="k">Descrição</td><td>No Ciclo 1, 13 testes tinham apenas <code>// TODO</code> no corpo e o Cypress os marcava como aprovados: perfis de acesso (4), alertas API (1), propriedades API (1), sensores API (1), regressão (1), tempo de resposta (2) e smoke (3).</td></tr>
+    <tr><td class="k">Impacto</td><td>O relatório indicava cobertura de controle de acesso, regressão e smoke que não existia.</td></tr>
+    <tr><td class="k">Correção</td><td>Os 13 cenários foram implementados (RBAC por perfil, isolamento por empresa, 401 sem token, fluxo completo, tempo de login e smoke), exceto “dashboard carrega em menos de 3 s”, que foi removido e continua pendente. <b>Reteste 29/11: todos aprovados.</b></td></tr>
+  </table>
+</div>
+
+<div class="falha">
+  <h3>F-08 · Senha do administrador visível no log de comandos</h3>
+  <table>
+    <tr><td class="k">Arquivos</td><td><code>01-autenticacao/login.cy.js</code> e <code>01-autenticacao/logout.cy.js</code></td></tr>
+    <tr><td class="k">Descrição</td><td>A senha era digitada com <code>.type(senha)</code> sem <code>{ log: false }</code>. O valor aparece no painel de comandos do Cypress e, portanto, em capturas e vídeos de falhas. Uma busca no relatório HTML atual não encontrou a senha.</td></tr>
+    <tr><td class="k">Correção</td><td>Adicionado <code>{ log: false }</code>, como já era feito no Page Object <code>LoginPage</code>.</td></tr>
+  </table>
+</div>
+
+<h2>4. Pendências</h2>
+<ul>
+  <li>Reexecutar <code>npm run test:auth</code> e <code>npx cypress run --spec cypress/e2e/02-funcionalidades/empresas.cy.js</code> para fechar F-01, F-02 e F-05, e rodar o workflow do GitHub Actions para fechar F-06.</li>
+  <li>Conferir manualmente se a tela de usuários avisa quando o e-mail já existe (F-02).</li>
+  <li>Implementar o teste “dashboard carrega em menos de 3 s”.</li>
+  <li>Adicionar limpeza da massa de teste (exclusão dos registros criados) para evitar novas falhas como F-01 e F-05.</li>
+</ul>
+
+<p class="rodape">FruitVale · Registro de Falhas, Correções e Evidências · 29/11/2026 · Fonte dos dados: <code>cypress/reports/index.html</code> e <code>cypress/screenshots/</code></p>
+</body>
+</html>

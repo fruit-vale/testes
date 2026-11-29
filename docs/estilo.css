@@ -1,0 +1,34 @@
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #1f2328; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 2pt; letter-spacing: -.3pt; }
+h2 { font-size: 13.5pt; margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #e4e1ec; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 4pt 0 6pt; }
+ul { margin: 4pt 0 8pt; padding-left: 16pt; }
+li { margin: 2pt 0; }
+.sub { font-size: 13pt; color: #5b5670; margin: 0 0 14pt; font-weight: 600; }
+.capa { border-left: 5pt solid #7c5cd6; padding: 4pt 0 4pt 12pt; margin-bottom: 14pt; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: auto; }
+th, td { border: .75pt solid #d9d6e0; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+th { background: #f3f1f8; font-weight: 600; }
+tr { break-inside: avoid; }
+td.k { width: 32%; font-weight: 600; background: #faf9fc; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: #f3f1f8; padding: 0 2pt; border-radius: 2pt; word-break: break-word; }
+.tag { display: inline-block; padding: 0 5pt; border-radius: 8pt; font-size: 8.5pt; font-weight: 600; white-space: nowrap; }
+.ok { background: #dcf3e3; color: #1c6b38; }
+.aberta { background: #fde2e0; color: #9b2017; }
+.pend { background: #fff1cc; color: #7a5600; }
+.info { background: #e3ecfb; color: #1f4f9c; }
+.box { border: .75pt solid #d9d6e0; border-radius: 4pt; padding: 8pt 10pt; margin: 8pt 0; background: #fbfafd; break-inside: avoid; }
+.kpis { display: flex; gap: 6pt; margin: 8pt 0 10pt; }
+.kpi { flex: 1; border: .75pt solid #d9d6e0; border-radius: 4pt; padding: 6pt 8pt; }
+.kpi b { display: block; font-size: 16pt; line-height: 1.2; }
+.kpi span { font-size: 8.5pt; color: #5b5670; }
+.falha { border: .75pt solid #d9d6e0; border-radius: 4pt; padding: 8pt 10pt 4pt; margin: 10pt 0; break-inside: avoid; }
+.falha h3 { margin-top: 0; }
+.falha img { width: 100%; border: .75pt solid #d9d6e0; margin: 4pt 0 2pt; }
+.legenda { font-size: 8.5pt; color: #5b5670; margin: 0 0 6pt; }
+.quebra { break-before: page; }
+.rodape { margin-top: 18pt; font-size: 8.5pt; color: #5b5670; border-top: .75pt solid #e4e1ec; padding-top: 6pt; }
+.ass td { height: 34pt; }

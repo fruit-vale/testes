@@ -1,28 +1,27 @@
-// Login via API (mais rápido que pela UI)
-Cypress.Commands.add('login', (perfil = 'admin') => {
-  cy.fixture('usuarios').then((u) => {
-    cy.request('POST', `${Cypress.env('apiUrl')}/auth/login`, u[perfil]).then(({ body }) => {
-      window.localStorage.setItem('token', body.access_token);
-    });
-  });
-});
+import { obterCredenciais } from './pages/LoginPage';
+import { TOKEN_KEY } from './constantes';
 
-// Login pela interface
-Cypress.Commands.add('loginUI', (email, senha) => {
-  cy.visit('/login');
-  cy.get('[data-cy=email]').type(email);
-  cy.get('[data-cy=senha]').type(senha, { log: false });
-  cy.get('[data-cy=entrar]').click();
-});
-
-Cypress.Commands.add('loginAdmin', () => {
-  cy.session('admin', () => {
-    cy.fixture('usuarios').then(({ admin }) => {
-      cy.visit('/login');
-      cy.get('[name="email"]').type(admin.email);
-      cy.get('[name="senha"]').type(admin.senha, { log: false });
-      cy.get('button[type="submit"]').click();
+// Login pela interface com sessão em cache.
+// perfil: 'admin', 'produtor' ou 'analista' (do fixtures/usuarios.json)
+Cypress.Commands.add('loginComo', (perfil = 'admin') => {
+  cy.session(
+    perfil,
+    () => {
+      obterCredenciais(perfil).then(({ email, senha }) => {
+        cy.visit('/login');
+        cy.get('[name="email"]').type(email, { log: false });
+        cy.get('[name="senha"]').type(senha, { log: false });
+        cy.get('button[type="submit"]').click();
+      });
       cy.location('pathname').should('not.eq', '/login');
-    });
-  });
+    },
+    {
+      validate() {
+        cy.window().its('localStorage').invoke('getItem', TOKEN_KEY).should('exist');
+      },
+    }
+  );
 });
+
+// Mantém o nome antigo funcionando
+Cypress.Commands.add('loginAdmin', () => cy.loginComo('admin'));

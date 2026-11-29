@@ -25,3 +25,24 @@ export function api(method, rota, token, body) {
     failOnStatusCode: false,
   });
 }
+// Faz login pela API e devolve { token, usuario }
+export function loginApi(perfil = 'admin') {
+  return obterCredenciais(perfil).then(({ email, senha }) =>
+    cy
+      .request({
+        method: 'POST',
+        url: `${API_URL}/auth/login`,
+        body: { email, senha },
+        failOnStatusCode: false, // trata o erro aqui, sem expor o corpo
+        log: false,
+      })
+      .then((res) => {
+        if (res.status !== 200) {
+          throw new Error(
+            `Login do perfil "${perfil}" falhou (${res.status}): confira as credenciais em fixtures/usuarios.json`
+          );
+        }
+        return { token: res.body.access_token, usuario: res.body.usuario };
+      })
+  );
+}

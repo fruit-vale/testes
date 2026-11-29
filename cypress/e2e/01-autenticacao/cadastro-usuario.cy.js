@@ -1,7 +1,7 @@
 import { fazerLogin } from '../../support/pages/LoginPage';
 import { irPara } from '../../support/pages/Sidebar';
 import { gerarCpf } from '../../support/utils/gerarCpf';
-import { selecionar } from '../../support/utils/selecionar';
+import { selecionar } from '../../support/utils/Selecionar'; // mesmo caso do arquivo (Linux/CI diferencia maiúsculas)
 
 function novoUsuario() {
   const id = Date.now();
@@ -46,7 +46,10 @@ describe('Cadastro de usuários', () => {
 
     cy.wait('@criarUsuario').its('response.statusCode').should('be.oneOf', [200, 201]);
     cy.get('[data-sonner-toast]').should('be.visible');
-    cy.contains(u.email).should('be.visible'); // aparece na lista
+
+    // A lista é paginada: filtra pelo e-mail para não depender da página em que o usuário caiu
+    cy.get('input[placeholder*="Buscar"]').clear().type(u.email);
+    cy.contains(u.email).should('be.visible');
   });
 
   it('valida campos obrigatórios', () => {
@@ -63,6 +66,7 @@ describe('Cadastro de usuários', () => {
     preencherFormulario(u);
     salvar();
     cy.wait('@criarUsuario');
+    cy.get('[role="dialog"]').should('not.exist'); // espera o modal fechar antes de abrir outro
 
     // Segundo cadastro com o mesmo e-mail e outro CPF
     cy.contains('button', 'Novo usuário').click();

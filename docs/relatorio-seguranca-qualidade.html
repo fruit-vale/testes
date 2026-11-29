@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FruitVale — Relatório de Segurança e Qualidade</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="capa">
+  <h1>Relatório de Segurança e Qualidade</h1>
+  <p class="sub">Projeto FruitVale — Ciclo 1 de testes</p>
+</div>
+
+<table>
+  <tr><td class="k">Projeto</td><td>FRUITVALE — plataforma de gestão agrícola (empresas, propriedades, culturas, lotes, sensores, alertas climáticos, relatórios e dashboard de mercado)</td></tr>
+  <tr><td class="k">Data</td><td>29/11/2026</td></tr>
+  <tr><td class="k">Base</td><td>Execução completa de 29/11/2026 (64 testes), execução de 23/11/2026, capturas de falha, revisão do código da suíte e verificação passiva dos cabeçalhos HTTP do site e da API</td></tr>
+  <tr><td class="k">Elaborado por</td><td>Lucas Silva e Lucas Gabriel</td></tr>
+</table>
+
+<h2>1. Resumo executivo</h2>
+<div class="kpis">
+  <div class="kpi"><b>64</b><span>testes automatizados</span></div>
+  <div class="kpi"><b>63</b><span>aprovados</span></div>
+  <div class="kpi"><b>98,4 %</b><span>taxa de aprovação (meta ≥ 95 %)</span></div>
+  <div class="kpi"><b>0</b><span>defeitos bloqueantes ou altos na aplicação</span></div>
+</div>
+<p>A aplicação passou em todos os testes de autenticação, controle de acesso por perfil, isolamento de dados entre empresas e proteção das rotas da API. A única falha da última execução (cadastro de empresa) estava no script de teste, não na aplicação, e já foi corrigida no código, faltando reexecutar.</p>
+<p>Os principais riscos encontrados não estão nas regras de negócio, e sim em três pontos:</p>
+<ul>
+  <li><b>Credenciais reais versionadas</b> no repositório da suíte de testes, incluindo a do administrador.</li>
+  <li><b>Os testes rodam em produção:</b> os três ambientes configurados (DEV, STG e PROD) apontam para o mesmo endereço, e cada execução cria empresas, usuários, propriedades, lotes e sensores reais.</li>
+  <li><b>Cabeçalhos de segurança ausentes</b> no site (sem CSP nem proteção contra <i>clickjacking</i>), com o token de sessão guardado em <code>localStorage</code>.</li>
+</ul>
+<p><b>Parecer: aprovado com ressalvas.</b> A solução atende à taxa mínima de aprovação e não tem defeitos bloqueantes, mas os itens S-01 a S-03 da seção 4 devem ser tratados antes do próximo ciclo.</p>
+
+<h2>2. Critérios de saída (Plano de Testes, seção 5.2)</h2>
+<table>
+  <tr><th>Critério</th><th>Resultado</th><th>Situação</th></tr>
+  <tr><td>100 % dos casos de alta prioridade executados com sucesso</td><td>Todos os casos de autenticação, controle de acesso, API, regressão e smoke aprovados; “cadastra uma nova empresa” falhou por defeito do script, já corrigido</td><td><span class="tag pend">Atendido após reexecução</span></td></tr>
+  <tr><td>Nenhum defeito Bloqueante ou Alto em aberto</td><td>Nenhum defeito desse nível na aplicação; os de severidade alta nos scripts foram corrigidos</td><td><span class="tag ok">Atendido</span></td></tr>
+  <tr><td>Taxa mínima de aprovação de 95 %</td><td>98,4 % (63 de 64)</td><td><span class="tag ok">Atendido</span></td></tr>
+  <tr><td>Relatório final assinado pela liderança</td><td>Aguardando assinatura</td><td><span class="tag pend">Pendente</span></td></tr>
+</table>
+
+<h2>3. Resultado por tipo de teste</h2>
+<table>
+  <tr><th>Tipo (pasta)</th><th>O que cobre</th><th>Testes</th><th>Aprov.</th><th>Falhas</th></tr>
+  <tr><td>Autenticação e acesso (01)</td><td>Login, logout, cadastro de usuários, perfis admin / produtor / analista</td><td>9</td><td>9</td><td>0</td></tr>
+  <tr><td>Funcionais (02)</td><td>Empresas, propriedades, culturas, lotes, sensores, alertas, relatórios, dashboard</td><td>22</td><td>21</td><td>1</td></tr>
+  <tr><td>API e integração (03)</td><td>Auth, empresas, propriedades, sensores, alertas: status, contrato JSON e permissões</td><td>11</td><td>11</td><td>0</td></tr>
+  <tr><td>Regressão (04)</td><td>Login › propriedade › lote › sensor › alertas › logout</td><td>1</td><td>1</td><td>0</td></tr>
+  <tr><td>Usabilidade e UI (05)</td><td>Acessibilidade, feedback visual, navegação por teclado, responsividade (celular, tablet, desktop)</td><td>17</td><td>17</td><td>0</td></tr>
+  <tr><td>Não funcionais (06)</td><td>Tempo de resposta do login</td><td>1</td><td>1</td><td>0</td></tr>
+  <tr><td>Smoke (07)</td><td>Site no ar, login e API</td><td>3</td><td>3</td><td>0</td></tr>
+  <tr><th>Total</th><th></th><th>64</th><th>63</th><th>1</th></tr>
+</table>
+
+<h2 class="quebra">4. Segurança</h2>
+
+<h3>4.1 Controles da aplicação verificados (aprovados)</h3>
+<table>
+  <tr><th>Controle</th><th>Evidência (teste)</th></tr>
+  <tr><td>Rotas da API exigem autenticação</td><td><code>GET /empresas</code>, <code>/alertas</code> e <code>/propriedades</code> sem token → 401</td></tr>
+  <tr><td>Login rejeita senha errada</td><td><code>POST /auth/login</code> com senha inválida → 401; a tela mostra erro e permanece no login</td></tr>
+  <tr><td>Resposta de login não expõe a senha</td><td>Corpo traz <code>access_token</code> (JWT) e <code>usuario</code> sem o campo <code>senha</code></td></tr>
+  <tr><td>Controle de acesso por perfil (RBAC)</td><td>Analista recebe 403 em <code>POST</code> para <code>/empresas</code>, <code>/propriedades</code>, <code>/sensores</code> e <code>/usuarios</code>; administrador acessa as 6 áreas de cadastro</td></tr>
+  <tr><td>Isolamento entre empresas</td><td>Produtor só recebe propriedades (e empresas, quando permitido) da própria empresa</td></tr>
+  <tr><td>Encerramento de sessão</td><td>Logout remove o token; rota protegida volta para <code>/login</code></td></tr>
+  <tr><td>Transporte seguro</td><td>HTTP redireciona para HTTPS (301); HSTS ativo (<code>max-age</code> de 1 ano)</td></tr>
+  <tr><td>CORS restrito</td><td>A API só devolve <code>Access-Control-Allow-Origin</code> para <code>https://fruitvale.com.br</code>; uma origem externa não é autorizada</td></tr>
+</table>
+
+<h3>4.2 Achados</h3>
+<table>
+  <tr><th>ID</th><th>Achado</th><th>Risco</th><th>Recomendação</th></tr>
+  <tr><td>S&#8209;01</td><td><b>Credenciais reais no repositório.</b> <code>cypress/fixtures/usuarios.json</code> guarda e-mail e senha de contas reais (administrador, produtor e analista) e está versionado no GitHub, inclusive no histórico de commits. Os e-mails pertencem a pessoas reais (dado pessoal, LGPD).</td><td><span class="tag aberta">Alto</span></td><td>Trocar as senhas dessas contas; mover as credenciais para <code>cypress.env.json</code> (no <code>.gitignore</code>) e para <i>secrets</i> do GitHub Actions; usar contas exclusivas de teste; limpar o histórico do arquivo.</td></tr>
+  <tr><td>S&#8209;02</td><td><b>Testes executados em produção.</b> Em <code>cypress.config.js</code>, DEV, STG e PROD apontam para <code>fruitvale.com.br</code>. A suíte cria registros reais (“Empresa Teste Cypress…”, “Usuário Teste…”, “Fazenda Regressao…”) e o cadastro de empresa dispara envio de contrato por e-mail. Isso contraria a seção 4.1 do plano (PROD só para smoke).</td><td><span class="tag aberta">Alto</span></td><td>Disponibilizar um ambiente de homologação separado, ou restringir PROD a <code>07-smoke</code> (somente leitura) e apagar os registros criados pelos testes.</td></tr>
+  <tr><td>S&#8209;03</td><td><b>Sem Content-Security-Policy e token em <code>localStorage</code>.</b> O JWT fica em <code>localStorage</code> (<code>fruitvale:token</code>), acessível a qualquer script da página. Sem CSP, uma falha de XSS permitiria roubar a sessão.</td><td><span class="tag pend">Médio</span></td><td>Adicionar CSP; avaliar guardar a sessão em cookie <code>HttpOnly; Secure; SameSite</code>.</td></tr>
+  <tr><td>S&#8209;04</td><td><b>Sem proteção contra <i>clickjacking</i>.</b> O site não envia <code>X-Frame-Options</code> nem <code>frame-ancestors</code>.</td><td><span class="tag pend">Médio</span></td><td>Enviar <code>X-Frame-Options: DENY</code> ou <code>frame-ancestors 'none'</code> na CSP.</td></tr>
+  <tr><td>S&#8209;05</td><td><b>Cabeçalhos complementares ausentes.</b> Faltam <code>X-Content-Type-Options: nosniff</code> e <code>Referrer-Policy</code>; a API revela a tecnologia com <code>X-Powered-By: Express</code>; o HSTS não inclui <code>includeSubDomains</code>.</td><td><span class="tag info">Baixo</span></td><td>Usar o middleware <code>helmet</code> na API; ajustar os cabeçalhos na hospedagem do site.</td></tr>
+  <tr><td>S&#8209;06</td><td><b>Senha no log do Cypress</b> nos testes de login e logout (sem <code>{ log: false }</code>).</td><td><span class="tag ok">Corrigido</span></td><td>Corrigido em 29/11/2026 (F-08 do Registro de Falhas).</td></tr>
+</table>
+
+<h3>4.3 Não coberto neste ciclo</h3>
+<ul>
+  <li>Limite de tentativas de login (força bruta). Não foi testado para não bloquear contas reais.</li>
+  <li>Login de usuário inativo: a massa existe (<code>inativo</code>), mas não há teste.</li>
+  <li>Expiração e revogação do token JWT.</li>
+  <li>Validação de entrada contra XSS e injeção nos formulários.</li>
+  <li>Gateways de pagamento externos citados no escopo do plano: não há esse fluxo na versão testada.</li>
+</ul>
+
+<h2 class="quebra">5. Qualidade</h2>
+
+<h3>5.1 Desempenho</h3>
+<table>
+  <tr><th>Medição</th><th>Resultado</th><th>Limite</th></tr>
+  <tr><td>Login pela API (<code>POST /auth/login</code>)</td><td>165 ms</td><td>2.000 ms <span class="tag ok">OK</span></td></tr>
+  <tr><td>Chamadas de API nos testes (GET/POST)</td><td>69 a 424 ms</td><td>—</td></tr>
+  <tr><td>Fluxo completo de regressão (UI)</td><td>33,9 s</td><td>—</td></tr>
+  <tr><td>Carregamento do dashboard</td><td>Não medido</td><td>3.000 ms <span class="tag pend">Pendente</span></td></tr>
+</table>
+
+<h3>5.2 Usabilidade e acessibilidade</h3>
+<p>A tela de login passou em todas as verificações: idioma e título definidos, campos com rótulo, imagens com texto alternativo, navegação por Tab e Enter, botão Voltar e ausência de rolagem horizontal em celular, tablet e desktop. As demais telas não foram cobertas por esses testes.</p>
+
+<h3>5.3 Qualidade da suíte de testes</h3>
+<p><b>Pontos fortes</b></p>
+<ul>
+  <li>Organização por tipo de teste espelhando o plano; Page Objects (<code>LoginPage</code>, <code>Sidebar</code>) e helpers reutilizáveis (<code>formulario.js</code>, <code>api.js</code>).</li>
+  <li>Sessão em cache com <code>cy.session</code>; geração de CPF e CNPJ válidos e dados únicos por execução.</li>
+  <li>Testes de API verificam status, contrato e permissões por perfil, não apenas o caminho feliz.</li>
+  <li>Relatório HTML com gráficos e capturas das falhas; pipeline no GitHub Actions publica o relatório como artefato.</li>
+</ul>
+<p><b>Problemas encontrados</b></p>
+<table>
+  <tr><th>ID</th><th>Problema</th><th>Situação</th></tr>
+  <tr><td>Q&#8209;01</td><td>13 testes vazios (<code>// TODO</code>) contados como aprovados no Ciclo 1</td><td><span class="tag ok">Corrigido</span></td></tr>
+  <tr><td>Q&#8209;02</td><td>Massa de teste nunca é removida e já causou duas falhas (F-01 e F-05)</td><td><span class="tag aberta">Aberto</span></td></tr>
+  <tr><td>Q&#8209;03</td><td>Import <code>selecionar</code> × arquivo <code>Selecionar.js</code> quebra a spec no Linux/CI</td><td><span class="tag ok">Corrigido</span></td></tr>
+  <tr><td>Q&#8209;04</td><td>O workflow do CI só roda na branch <code>souza-testes</code>; a <code>main</code> não é testada automaticamente</td><td><span class="tag aberta">Aberto</span></td></tr>
+  <tr><td>Q&#8209;05</td><td>Esperas fixas (<code>cy.wait(ms)</code>) nos helpers de formulário e mapa deixam os testes mais lentos e sujeitos a falhas intermitentes</td><td><span class="tag aberta">Aberto</span></td></tr>
+  <tr><td>Q&#8209;06</td><td><code>logout.cy.js</code> tem o mesmo <code>describe</code>/<code>it</code> do login (“faz login com credenciais válidas”) e URL fixa no código, o que confunde o relatório</td><td><span class="tag aberta">Aberto</span></td></tr>
+  <tr><td>Q&#8209;07</td><td>Não há evidência de execução em mais de um navegador; o plano prevê Chrome, Firefox, Edge e Safari (os scripts <code>test:chrome</code>, <code>test:firefox</code> e <code>test:edge</code> já existem)</td><td><span class="tag aberta">Aberto</span></td></tr>
+  <tr><td>Q&#8209;08</td><td>Teste de API de sensores passou a validar só a listagem; as leituras dos sensores não são validadas</td><td><span class="tag aberta">Aberto</span></td></tr>
+</table>
+
+<h2>6. Recomendações (por prioridade)</h2>
+<ol>
+  <li>Trocar as senhas das contas usadas nos testes e retirar as credenciais do repositório (S-01).</li>
+  <li>Separar o ambiente de testes da produção e limpar os registros criados pelos testes (S-02, Q-02).</li>
+  <li>Reexecutar a suíte para fechar F-01, F-02, F-05 e F-06 e habilitar o CI na <code>main</code> (Q-04).</li>
+  <li>Configurar CSP, proteção contra <i>clickjacking</i> e <code>helmet</code> na API (S-03 a S-05).</li>
+  <li>Completar a cobertura: tempo do dashboard, usuário inativo, expiração de token, leituras de sensores e execução em Firefox e Edge (Q-07, Q-08).</li>
+</ol>
+
+<h2>7. Aprovação</h2>
+<table class="ass">
+  <tr><th style="width:34%">Função</th><th style="width:38%">Nome</th><th>Assinatura / Data</th></tr>
+  <tr><td>Analista de QA</td><td>Lucas Silva</td><td></td></tr>
+  <tr><td>Analista de QA</td><td>Lucas Gabriel</td><td></td></tr>
+  <tr><td>Liderança do projeto</td><td></td><td></td></tr>
+</table>
+
+<p class="rodape">FruitVale · Relatório de Segurança e Qualidade · 29/11/2026 · Cabeçalhos HTTP verificados em 29/11/2026 com requisições comuns (sem testes invasivos).</p>
+</body>
+</html>

@@ -1,6 +1,8 @@
+import { escolherPorTexto } from '../../support/utils/formulario';
+
 const ROTA = '/empresas';
 
-// TROQUE por um e-mail seu: o contrato será enviado para ele
+
 const EMAIL_RESPONSAVEL = 'seu.email@exemplo.com';
 
 // gera um CNPJ válido e diferente a cada execução
@@ -76,14 +78,10 @@ describe('Empresas', () => {
     escolher(/estado/i, 'Pernambuco');
     cy.wait('@municipios');
 
-    cy.contains('label', /munic[ií]pio/i)
-      .parent()
-      .find('button, [role="combobox"]')
-      .first()
-      .should('not.be.disabled')
-      .click();
-
-    cy.contains('Recife', { timeout: 10000 }).click();
+    // Antes: cy.contains('Recife') casava com o card de uma empresa da lista (atrás do modal).
+    // Agora a busca fica restrita às opções da lista do campo Município.
+    escolherPorTexto(/munic[ií]pio/i, /^recife$/i);
+    cy.contains('label', /munic[ií]pio/i).parent().should('contain', 'Recife');
 
     cy.contains('button', /cadastrar e enviar contrato/i).click();
 

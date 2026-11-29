@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FruitVale — Plano de Testes de Software</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="capa">
+  <h1>Qualidade de Software e Testes Automatizados</h1>
+  <p class="sub">PLANO DE TESTES DE SOFTWARE</p>
+</div>
+
+<table>
+  <tr><td class="k">Nome do Projeto</td><td>FRUITVALE</td></tr>
+  <tr><td class="k">Versão do Documento</td><td>1.1 (preenchida com os resultados do Ciclo 1)</td></tr>
+  <tr><td class="k">Data de Criação</td><td>22/11/2026</td></tr>
+  <tr><td class="k">Data da Última Atualização</td><td>29/11/2026</td></tr>
+  <tr><td class="k">Elaborado / Aprovado por</td><td>Lucas Silva e Lucas Gabriel</td></tr>
+</table>
+
+<h2>1. Introdução &amp; Objetivos</h2>
+<h3>1.1 Visão Geral</h3>
+<p>Este documento descreve a estratégia, a abordagem e o planejamento de testes do projeto FruitVale, plataforma web de gestão agrícola que reúne empresas, propriedades, culturas, cultivos e lotes, sensores (IoT), leituras e alertas climáticos, relatórios e dashboard de mercado. O objetivo principal é assegurar que a solução atenda aos requisitos funcionais e não funcionais estabelecidos, mantendo altos padrões de qualidade, estabilidade, desempenho e segurança.</p>
+
+<h3>1.2 Objetivos do Teste</h3>
+<ul>
+  <li><b>Validação de Requisitos:</b> validar se todas as funcionalidades desenvolvidas estão de acordo com as especificações do negócio.</li>
+  <li><b>Detecção Precoce de Bugs:</b> identificar, documentar e acompanhar a resolução de defeitos o mais cedo possível no ciclo de desenvolvimento.</li>
+  <li><b>Mitigação de Riscos:</b> garantir a estabilidade e a integridade da aplicação após novas implementações ou alterações.</li>
+  <li><b>Qualidade de Interface (UX/UI):</b> avaliar a usabilidade, a responsividade e a acessibilidade.</li>
+</ul>
+
+<h2>2. Escopo dos Testes</h2>
+<h3>2.1 Itens no Escopo (In-Scope)</h3>
+<ul>
+  <li><b>Autenticação e Acesso:</b> login, logout, cadastro de usuários e gestão de perfis de acesso (Administrador, Produtor e Analista), incluindo o bloqueio de rotas sem token.</li>
+  <li><b>Funcionalidades Principais:</b> cadastro e listagem de empresas (com envio de contrato), propriedades (com área desenhada no mapa), culturas, cultivos e lotes, sensores (com configuração da placa), leituras e alertas climáticos, geração de relatórios e dashboard de mercado.</li>
+  <li><b>Integração de APIs:</b> API REST <code>api.fruitvale.com.br</code> (auth, empresas, propriedades, sensores, alertas, usuários) e integração com o serviço de localidades do IBGE (estados e municípios).</li>
+  <li><b>Compatibilidade de Plataformas:</b> interface web responsiva em navegadores modernos (desktop 1366×768, tablet e celular).</li>
+</ul>
+
+<h3>2.2 Itens Fora do Escopo (Out-of-Scope)</h3>
+<ul>
+  <li><b>Dados Legados:</b> migração de dados históricos de sistemas legados de terceiros nesta fase.</li>
+  <li><b>Carga Extrema:</b> testes de carga com mais de 50.000 usuários simultâneos no Ciclo 1.</li>
+  <li><b>Navegadores Obsoletos:</b> suporte e validação em navegadores descontinuados (ex.: Internet Explorer).</li>
+  <li><b>Hardware dos sensores:</b> funcionamento físico das placas e do envio MQTT; apenas o cadastro e a configuração na plataforma são testados.</li>
+</ul>
+
+<h2>3. Abordagem e Tipos de Teste</h2>
+<p>A estratégia combina testes manuais e automatizados, organizados em pastas no projeto Cypress conforme as modalidades abaixo:</p>
+<table>
+  <tr><th>Modalidade</th><th>Descrição</th><th>Pasta</th><th>Casos</th></tr>
+  <tr><td>Testes Funcionais</td><td>Regras de negócio e fluxos de autenticação, cadastros, relatórios e dashboard</td><td><code>01-autenticacao</code>, <code>02-funcionalidades</code></td><td>31</td></tr>
+  <tr><td>Testes de API e Integração</td><td>Rotas HTTP, contratos JSON, status (200 / 401 / 403) e permissões por perfil</td><td><code>03-api</code></td><td>11</td></tr>
+  <tr><td>Testes de Regressão</td><td>Fluxo ponta a ponta: login › propriedade › lote › sensor › alertas › logout</td><td><code>04-regressao</code></td><td>1</td></tr>
+  <tr><td>Testes de Usabilidade e UI</td><td>Acessibilidade, feedback visual, navegação por teclado e responsividade</td><td><code>05-usabilidade-ui</code></td><td>17</td></tr>
+  <tr><td>Testes Não Funcionais</td><td>Tempo de resposta do login (limite de 2 s)</td><td><code>06-nao-funcionais</code></td><td>1</td></tr>
+  <tr><td>Smoke Tests</td><td>Site no ar, login e API respondendo</td><td><code>07-smoke</code></td><td>3</td></tr>
+  <tr><th colspan="3">Total de casos automatizados</th><th>64</th></tr>
+</table>
+
+<h2>4. Ambientes de Teste &amp; Ferramentas</h2>
+<h3>4.1 Ambientes</h3>
+<ul>
+  <li><b>Desenvolvimento (DEV):</b> ambiente local destinado a testes unitários e de integração contínua do time de desenvolvimento.</li>
+  <li><b>Homologação / Staging (STG):</b> ambiente espelho de produção para os testes de QA, regressão e aceite (<code>npm run test:regressao</code>).</li>
+  <li><b>Produção (PROD):</b> ambiente final, restrito a Smoke Tests pós-implantação (<code>npm run test:smoke</code>).</li>
+</ul>
+<div class="box"><b>Observação do Ciclo 1:</b> os três ambientes estão configurados em <code>cypress.config.js</code> com o mesmo endereço (<code>https://fruitvale.com.br</code> e <code>https://api.fruitvale.com.br</code>), então todos os testes rodaram em produção. Separar o ambiente de homologação é uma das recomendações do Relatório de Segurança e Qualidade.</div>
+
+<h3>4.2 Ferramentas Utilizadas</h3>
+<ul>
+  <li><b>Gestão de Testes:</b> Microsoft Loop e repositório GitHub <code>fruit-vale/testes</code>.</li>
+  <li><b>Automação:</b> Cypress 15.21.2, com Page Objects e helpers próprios.</li>
+  <li><b>API Testing:</b> Cypress (<code>cy.request</code>) para os testes automatizados; Postman e ReqBin previstos para testes exploratórios de endpoints.</li>
+  <li><b>Integração Contínua:</b> GitHub Actions (workflow <code>cypress.yml</code>, Node 22, ubuntu-latest).</li>
+  <li><b>Relatórios:</b> cypress-mochawesome-reporter (HTML com gráficos e capturas das falhas).</li>
+  <li><b>Navegadores &amp; Dispositivos:</b> Google Chrome, Mozilla Firefox, Microsoft Edge e Safari (iOS / Android); viewports de celular, tablet e desktop.</li>
+</ul>
+
+<h2>5. Critérios de Aceitação</h2>
+<h3>5.1 Critérios de Entrada</h3>
+<table>
+  <tr><th>Critério</th><th>Situação no Ciclo 1</th></tr>
+  <tr><td>Versão do software implantada com sucesso e estável no ambiente de homologação</td><td><span class="tag pend">Parcial</span> Versão estável, porém testada em produção (sem homologação separada)</td></tr>
+  <tr><td>Requisitos e histórias de usuário revisados e aprovados pela equipe</td><td><span class="tag ok">Atendido</span></td></tr>
+  <tr><td>Massa de dados de teste cadastrada e pronta para os cenários</td><td><span class="tag ok">Atendido</span> Perfis admin, produtor, analista e inativo em <code>fixtures/</code></td></tr>
+</table>
+
+<h3>5.2 Critérios de Saída</h3>
+<table>
+  <tr><th>Critério</th><th>Resultado no Ciclo 1</th></tr>
+  <tr><td>100 % dos casos de teste de alta prioridade executados com sucesso</td><td><span class="tag pend">Após reexecução</span> Um caso (cadastro de empresa) falhou por defeito do script, já corrigido</td></tr>
+  <tr><td>Nenhum defeito de severidade Bloqueante ou Alta em aberto</td><td><span class="tag ok">Atendido</span> Nenhum na aplicação</td></tr>
+  <tr><td>Taxa mínima de aprovação geral de 95 %</td><td><span class="tag ok">Atendido</span> 98,4 % (63 de 64)</td></tr>
+  <tr><td>Relatório final assinado e aprovado pela liderança</td><td><span class="tag pend">Pendente</span></td></tr>
+</table>
+
+<h2>6. Gestão de Defeitos e Severidade</h2>
+<p>Todos os defeitos identificados são cadastrados no Registro de Falhas, Correções e Evidências (e nas <i>issues</i> do repositório) com título, passos para reprodução, resultado esperado, resultado obtido e evidências (capturas e logs do Cypress).</p>
+<table>
+  <tr><th>Severidade</th><th>Descrição</th><th>Ação Necessária</th><th>Ocorrências no Ciclo 1</th></tr>
+  <tr><td><b>Bloqueante</b></td><td>Impede o fluxo principal ou paralisa a execução dos testes.</td><td>Correção imediata. Impede release.</td><td>0</td></tr>
+  <tr><td><b>Alta</b></td><td>Falha grave em funcionalidade principal sem solução alternativa.</td><td>Correção prioritária antes do deploy.</td><td>4 (todas nos scripts; 3 corrigidas, 1 aguardando o CI)</td></tr>
+  <tr><td><b>Média</b></td><td>Erro funcional em fluxo secundário ou problema de interface relevante.</td><td>Pode ser corrigido em sprint futura.</td><td>4 (3 com correção aplicada, aguardando reexecução)</td></tr>
+  <tr><td><b>Baixa</b></td><td>Pequeno ajuste estético, erro ortográfico ou melhoria de UI.</td><td>Corrigido conforme disponibilidade.</td><td>0</td></tr>
+</table>
+
+<h2>7. Cronograma de Testes</h2>
+<table>
+  <tr><th>Atividade</th><th>Responsável</th><th>Início</th><th>Término</th><th>Situação</th></tr>
+  <tr><td>Mapeamento e Escrita dos Casos de Teste</td><td>Analista de QA</td><td>22/11/2026</td><td>29/11/2026</td><td><span class="tag ok">Concluída</span></td></tr>
+  <tr><td>Preparação de Massa de Dados e Ambientes</td><td>QA / DevOps</td><td>22/11/2026</td><td>23/11/2026</td><td><span class="tag ok">Concluída</span></td></tr>
+  <tr><td>Execução dos Testes Funcionais (Ciclo 1)</td><td>Analista de QA</td><td>23/11/2026</td><td>23/11/2026</td><td><span class="tag ok">Concluída</span></td></tr>
+  <tr><td>Reteste de Defeitos e Testes de Regressão</td><td>Analista de QA</td><td>29/11/2026</td><td>29/11/2026</td><td><span class="tag pend">Reexecução final pendente</span></td></tr>
+  <tr><td>Homologação e Teste de Aceite (UAT)</td><td>Product Owner</td><td colspan="2">A agendar</td><td><span class="tag pend">Pendente</span></td></tr>
+</table>
+
+<h2>8. Resultados da Execução</h2>
+<table>
+  <tr><th>Execução</th><th>Data</th><th>Testes</th><th>Aprovados</th><th>Falhas</th><th>Taxa</th></tr>
+  <tr><td>Ciclo 1</td><td>23/11/2026</td><td>62</td><td>60</td><td>2</td><td>96,8 %</td></tr>
+  <tr><td>Reteste / Regressão</td><td>29/11/2026</td><td>64</td><td>63</td><td>1</td><td>98,4 %</td></tr>
+</table>
+<p>Detalhes das falhas, das correções e das evidências estão no <b>Registro de Falhas, Correções e Evidências</b>; a análise de segurança e de qualidade está no <b>Relatório de Segurança e Qualidade</b>.</p>
+
+<h2>9. Entregáveis de Teste</h2>
+<ul>
+  <li>Documento de Plano de Testes aprovado (este documento).</li>
+  <li>Matriz / Suíte de Casos de Teste detalhada: 64 casos automatizados em <code>cypress/e2e/</code>.</li>
+  <li>Relatórios de execução e acompanhamento de bugs: <code>cypress/reports/index.html</code> e Registro de Falhas, Correções e Evidências.</li>
+  <li>Relatório de Segurança e Qualidade da solução.</li>
+  <li>Pipeline de integração contínua (GitHub Actions) com o relatório publicado como artefato.</li>
+</ul>
+
+<p class="rodape">FruitVale · Plano de Testes de Software · v1.1 · 29/11/2026</p>
+</body>
+</html>

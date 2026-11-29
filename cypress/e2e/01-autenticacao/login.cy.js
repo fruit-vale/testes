@@ -7,7 +7,7 @@ describe('Autenticação - Login', () => {
     cy.visit(url);
     cy.contains('a', 'Entrar na plataforma').should('be.visible').click();
     cy.get('[name="email"]').type(email);
-    cy.get('[name="senha"]').type(senha);
+    cy.get('[name="senha"]').type(senha, { log: false });
     cy.get('button[type="submit"]').click();
     cy.location('pathname').should('not.eq', '/login');
     });
